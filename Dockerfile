@@ -29,11 +29,11 @@ RUN mkdir /staging
 # N.B.: The static version of jemalloc is incompatible with the static Swift runtime.
 RUN --mount=type=cache,target=/build/.build \
     swift build -c release \
-        --product {{name}} \
+        --product prefetch \
         --static-swift-stdlib \
         -Xlinker -ljemalloc && \
     # Copy main executable to staging area
-    cp "$(swift build -c release --show-bin-path)/{{name}}" /staging && \
+    cp "$(swift build -c release --show-bin-path)/prefetch" /staging && \
     # Copy resources bundled by SPM to staging area
     find -L "$(swift build -c release --show-bin-path)" -regex '.*\.resources$' -exec cp -Ra {} /staging \;
 
@@ -42,7 +42,7 @@ RUN --mount=type=cache,target=/build/.build \
 WORKDIR /staging
 
 # Copy static swift backtracer binary to staging area
-RUN cp "/usr/libexec/swift/linux/swift-backtrace-static" ./
+RUN cp "/usr/libexec/swift/linux/swift-backtrace-static" ./ || true
 
 # Copy any resources from the public directory and views directory if the directories exist
 # Ensure that by default, neither the directory nor any of its contents are writable.
@@ -87,5 +87,5 @@ USER vapor:vapor
 EXPOSE 8080
 
 # Start the Vapor service when the image is run, default to listening on 8080 in production environment
-ENTRYPOINT ["./{{name}}"]
+ENTRYPOINT ["./prefetch"]
 CMD ["serve", "--env", "production", "--hostname", "0.0.0.0", "--port", "8080"]

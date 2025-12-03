@@ -1,47 +1,33 @@
-// swift-tools-version:6.0
+// swift-tools-version:5.9
 import PackageDescription
 
 let package = Package(
-    name: "{{name}}",
+    name: "prefetch",
     platforms: [
-       .macOS(.v13)
+        .macOS(.v13)
     ],
     dependencies: [
-        // 💧 A server-side Swift web framework.
-        .package(url: "https://github.com/vapor/vapor.git", from: "4.115.0"),{{#fluent}}
-        // 🗄 An ORM for SQL and NoSQL databases.
-        .package(url: "https://github.com/vapor/fluent.git", from: "4.9.0"),
-        // {{fluent.db.emoji}} Fluent driver for {{fluent.db.module}}.
-        .package(url: "https://github.com/vapor/fluent-{{fluent.db.url}}-driver.git", from: "{{fluent.db.version}}"),{{/fluent}}{{#leaf}}
-        // 🍃 An expressive, performant, and extensible templating language built for Swift.
-        .package(url: "https://github.com/vapor/leaf.git", from: "4.3.0"),{{/leaf}}
-        // 🔵 Non-blocking, event-driven networking for Swift. Used for custom executors
-        .package(url: "https://github.com/apple/swift-nio.git", from: "2.65.0"),
+        // Vapor web framework
+        .package(url: "https://github.com/vapor/vapor.git", from: "4.115.0"),
+        // Leaf templating (views)
+        .package(url: "https://github.com/vapor/leaf.git", from: "4.3.0"),
     ],
     targets: [
         .executableTarget(
-            name: "{{name}}",
-            dependencies: [{{#fluent}}
-                .product(name: "Fluent", package: "fluent"),
-                .product(name: "Fluent{{fluent.db.module}}Driver", package: "fluent-{{fluent.db.url}}-driver"),{{/fluent}}{{#leaf}}
-                .product(name: "Leaf", package: "leaf"),{{/leaf}}
+            name: "prefetch",
+            dependencies: [
                 .product(name: "Vapor", package: "vapor"),
-                .product(name: "NIOCore", package: "swift-nio"),
-                .product(name: "NIOPosix", package: "swift-nio"),
+                .product(name: "Leaf", package: "leaf"),
             ],
-            swiftSettings: swiftSettings
+            path: "Sources/App"
         ),
         .testTarget(
-            name: "{{name}}Tests",
+            name: "prefetchTests",
             dependencies: [
-                .target(name: "{{name}}"),
+                .target(name: "prefetch"),
                 .product(name: "VaporTesting", package: "vapor"),
             ],
-            swiftSettings: swiftSettings
+            path: "Tests"
         )
     ]
 )
-
-var swiftSettings: [SwiftSetting] { [
-    .enableUpcomingFeature("ExistentialAny"),
-] }

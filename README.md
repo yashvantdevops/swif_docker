@@ -27,3 +27,19 @@ cd <ProjectName>
 ```
 
 To build and run the project, see the [Getting Started](https://docs.vapor.codes/getting-started/hello-world/#build-run) guide.
+
+## Docker (run with Docker Compose)
+
+These repository files include a multi-stage `Dockerfile` and a `docker-compose.yml` configured for a service named `prefetch-app`.
+
+Build and run the app (on Windows with Docker Desktop):
+
+```pwsh
+docker compose up --build
+```
+
+This exposes the app on `http://localhost:8080`.
+
+Development notes:
+- To enable source bind mounts for live development, open `docker-compose.yml` and uncomment the `volumes` section under `prefetch-app`.
+- If you add a database (Fluent), add a `db` service and adjust environment variables in `docker-compose.yml`.
